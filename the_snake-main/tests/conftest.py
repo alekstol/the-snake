@@ -4,10 +4,9 @@ from multiprocessing import Process
 from pathlib import Path
 from typing import Any
 
-import pygame
+from pygame.time import Clock
 import pytest
 import pytest_timeout
-from pygame.time import Clock
 
 BASE_DIR = Path(__file__).resolve(strict=True).parent.parent
 sys.path.append(str(BASE_DIR))
@@ -27,13 +26,11 @@ TIMEOUT_ASSERT_MSG = (
 
 
 def import_the_snake():
-    """Импортирует модуль the_snake."""
     import the_snake  # noqa
 
 
 @pytest.fixture(scope='session')
 def snake_import_test():
-    """Фикстура для проверки импорта модуля the_snake."""
     check_import_process = Process(target=import_the_snake)
     check_import_process.start()
     pid = check_import_process.pid
@@ -45,7 +42,6 @@ def snake_import_test():
 
 @pytest.fixture(scope='session')
 def _the_snake(snake_import_test):
-    """Фикстура для получения импортированного модуля the_snake."""
     try:
         import the_snake
     except ImportError as error:
@@ -55,8 +51,7 @@ def _the_snake(snake_import_test):
         )
     for class_name in ('GameObject', 'Snake', 'Apple'):
         assert hasattr(the_snake, class_name), (
-            f'Убедитесь, что в модуле `the_snake` определен класс '
-            f'`{class_name}`.'
+            f'Убедитесь, что в модуле `the_snake` определен класс `{class_name}`.'
         )
     return the_snake
 
@@ -78,7 +73,6 @@ pytest_timeout.write = write_timeout_reasons
 
 
 def _create_game_object(class_name, module):
-    """Создает объект указанного класса из модуля."""
     try:
         return getattr(module, class_name)()
     except TypeError as error:
@@ -94,29 +88,24 @@ def _create_game_object(class_name, module):
 
 @pytest.fixture
 def game_object(_the_snake):
-    """Фикстура для создания объекта GameObject."""
     return _create_game_object('GameObject', _the_snake)
 
 
 @pytest.fixture
 def snake(_the_snake):
-    """Фикстура для создания объекта Snake."""
     return _create_game_object('Snake', _the_snake)
 
 
 @pytest.fixture
 def apple(_the_snake):
-    """Фикстура для создания объекта Apple."""
     return _create_game_object('Apple', _the_snake)
 
 
 class StopInfiniteLoop(Exception):
-    """Исключение для остановки бесконечного цикла."""
     pass
 
 
 def loop_breaker_decorator(func):
-    """Декоратор для ограничения количества вызовов функции."""
     call_counter = 0
 
     def wrapper(*args, **kwargs):
@@ -131,7 +120,6 @@ def loop_breaker_decorator(func):
 
 @pytest.fixture
 def modified_clock(_the_snake):
-    """Фикстура для модификации объекта clock с ограничением вызовов."""
     class _Clock:
         def __init__(self, clock_obj: Clock) -> None:
             self.clock = clock_obj
@@ -150,4 +138,3 @@ def modified_clock(_the_snake):
     _the_snake.clock = modified_clock_obj
     yield
     _the_snake.clock = original_clock
-    
